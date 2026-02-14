@@ -31,14 +31,33 @@ EXTRACT_PRODUCTS_JS = """() => {
             if (!parent) break;
 
             // Procura um link neste nivel
-            if (parent.tagName === 'A' && parent.href) {
+            if (!link && parent.tagName === 'A' && parent.href) {
                 link = parent.href;
             }
 
-            // Procura links filhos
+            // Procura links filhos (prioriza links de produto/redirecionamento)
             if (!link) {
-                const linkEl = parent.querySelector('a[href*="/shopping/product/"], a[href*="/url?"]');
-                if (linkEl) link = linkEl.href;
+                // Primeiro tenta links especificos de produto
+                const specificLink = parent.querySelector(
+                    'a[href*="/shopping/product/"], a[href*="/url?"], a[href*="merchant"], a[href*="aclk"]'
+                );
+                if (specificLink) {
+                    link = specificLink.href;
+                } else {
+                    // Fallback: qualquer link que nao seja navegacao interna do Google
+                    const allLinks = parent.querySelectorAll('a[href]');
+                    for (const a of allLinks) {
+                        const h = a.href;
+                        if (h && !h.includes('/search?')
+                            && !h.includes('accounts.google')
+                            && !h.includes('support.google')
+                            && !h.includes('#')
+                            && h.startsWith('http')) {
+                            link = h;
+                            break;
+                        }
+                    }
+                }
             }
 
             // Procura nome do produto (geralmente em elementos com role="text" ou texto longo sem R$)
@@ -163,6 +182,6 @@ class GoogleShoppingScraper(BaseScraper):
                 link=item.get("link", ""),
                 fonte=self.name,
             ))
-            logger.debug(f"[{self.name}]   -> ACEITO!")
+            logger.debug(f"[{self.name}]   -> ACEITO! Link: {item.get('link', '')[:80]}")
 
         return offers
