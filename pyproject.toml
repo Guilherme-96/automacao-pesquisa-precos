@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "automacao-pesquisa-precos"
+version = "1.0.0"
+description = "Bot de automação para pesquisa e comparação de preços em e-commerces brasileiros (Google Shopping e Buscapé)"
+authors = ["Guilherme Costa"]
+readme = "README.md"
+packages = [{include = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+playwright = "^1.49"
+pandas = "^2.2"
+openpyxl = "^3.1"
+python-dotenv = "^1.0"
+pywin32 = {version = "^308", markers = "sys_platform == 'win32'"}
+playwright-stealth = "^2.0.2"
+
+[tool.poetry.scripts]
+pesquisa-precos = "src.main:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
